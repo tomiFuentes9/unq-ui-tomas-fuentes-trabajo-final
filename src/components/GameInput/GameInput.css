@@ -17,11 +17,14 @@
   background: inherit;
   font: inherit;
   border: 1px solid;
+  font-size: clamp(14px, 2vw + 6px, 18px);
 }
 
 .inputField::placeholder {
   color: #ffefae;
   text-align: center;
+  font-size: inherit;
+  text-overflow: ellipsis;
 }
 
 .inputError {

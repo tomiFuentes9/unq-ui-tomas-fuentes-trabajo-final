@@ -3,7 +3,6 @@ import { checkWord } from "../../services/wordService";
 import "./GameInput.css";
 
 interface GameInputProps {
-  lastWord: string;
   handleValidWord: (word: string) => void;
   finished: boolean;
   words: string[];
@@ -12,7 +11,6 @@ interface GameInputProps {
 }
 
 export default function GameInput({
-  lastWord,
   handleValidWord,
   finished,
   words,
@@ -21,12 +19,13 @@ export default function GameInput({
 }: GameInputProps) {
   const [value, setValue] = useState("");
   const [error, setError] = useState("");
+  const [lastLetter, setLastLetter] = useState("");
 
   const inputRef = useRef<HTMLInputElement>(null);
 
   const startsWithLastLetter = (word: string) => {
-    if (!lastWord) return true;
-    return word[0] === lastWord[lastWord.length - 1];
+    if (!lastLetter) return true;
+    return word[0] === lastLetter;
   };
 
   const alreadyUsed = (word: string) => {
@@ -37,8 +36,7 @@ export default function GameInput({
 
   const checkRules = (word: string): string | null => {
     if (!startsWithLastLetter(word)) {
-      const expected = lastWord[lastWord.length - 1].toUpperCase();
-      return `La palabra no respeta la regla de encadenamiento. Tiene que empezar con "${expected}"`;
+      return `La palabra no respeta la regla de encadenamiento. Tiene que empezar con "${lastLetter.toUpperCase()}"`;
     }
 
     if (alreadyUsed(word)) {
@@ -71,6 +69,7 @@ export default function GameInput({
       }
 
       setError("");
+      setLastLetter(newWord[newWord.length - 1]);
       handleValidWord(newWord);
       setValue("");
     } catch {
@@ -78,6 +77,11 @@ export default function GameInput({
     } finally {
       setChecking(false);
     }
+  };
+
+  const handleChange = (word: string) => {
+    setValue(word);
+    setError("");
   };
 
   const handleKeyPress = (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -90,6 +94,14 @@ export default function GameInput({
     }
   }, [checking, finished]);
 
+  useEffect(() => {
+    if (finished) {
+      setValue("");
+      setError("");
+      setLastLetter("");
+    }
+  }, [finished]);
+
   return (
     <div className="gameInput">
       {error && <p className="inputError">{error}</p>}
@@ -101,7 +113,7 @@ export default function GameInput({
         value={value}
         placeholder={"Escribi una palabra y toca enter para arrancar"}
         disabled={checking}
-        onChange={(event) => setValue(event.target.value)}
+        onChange={(event) => handleChange(event.target.value)}
         onKeyDown={handleKeyPress}
         autoComplete="off"
         autoFocus={true}

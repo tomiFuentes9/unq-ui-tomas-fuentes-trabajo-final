@@ -5,7 +5,6 @@ import { WordChain } from "../../components/WordChain/WordChain.tsx";
 import FinalScore from "../../components/FinalScore/FinalScore.tsx";
 
 export default function Game() {
-  const [lastWord, setLastWord] = useState("");
   const [words, setWords] = useState<string[]>([]);
   const [score, setScore] = useState(0);
   const [finished, setFinished] = useState(false);
@@ -28,12 +27,17 @@ export default function Game() {
   const handleValidWord = (word: string) => {
     setScore((prev) => prev + word.length);
     setWords((prev) => [...prev, word.toUpperCase()]);
-    setLastWord(word);
     handleReset();
   };
 
+  const handleRetry = () => {
+    setFinished(false);
+    setWords([]);
+    setScore(0);
+  };
+
   return finished ? (
-    <FinalScore words={words} score={score} />
+    <FinalScore words={words} score={score} handleRetry={handleRetry} />
   ) : (
     <div className="container">
       <h1 className="title">PALABRAS ENCADENADAS</h1>
@@ -42,7 +46,6 @@ export default function Game() {
       </div>
 
       <GameInput
-        lastWord={lastWord}
         handleValidWord={handleValidWord}
         finished={finished}
         words={words}

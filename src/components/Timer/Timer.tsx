@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import TimerIcon from "../../assets/icons/TimerIcon";
 import "./Timer.css";
 
 interface TimerProps {
@@ -10,9 +11,8 @@ interface TimerProps {
 }
 
 const formatTime = (total: number): string => {
-  const m = Math.floor(total / 60);
   const s = total % 60;
-  return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+  return `${String(s).padStart(2, "0")}`;
 };
 
 export default function Timer({
@@ -42,7 +42,9 @@ export default function Timer({
 
   return (
     <div className="container">
-      <span className="timer">{formatTime(remaining)}</span>
+      <span className="timer">
+        <TimerIcon /> {formatTime(remaining)}
+      </span>
     </div>
   );
 }

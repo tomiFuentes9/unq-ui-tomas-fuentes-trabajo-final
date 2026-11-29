@@ -1,9 +1,12 @@
 .title {
-  font-size: 56px;
-  letter-spacing: -1.68px;
-  @media (max-width: 1024px) {
-    font-size: 36px;
-  }
+  font-size: clamp(28px, 5vw + 8px, 56px);
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+  text-align: center;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+  width: 100%;
+  max-width: 900px;
 }
 
 .pointsContainer {
@@ -13,6 +16,7 @@
 }
 
 .points {
-  font-size: 25px;
+  font-size: clamp(18px, 2vw + 10px, 25px);
   font-weight: 300;
+  text-align: center;
 }
