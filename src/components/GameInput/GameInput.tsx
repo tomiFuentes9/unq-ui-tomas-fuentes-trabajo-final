@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { checkWord } from "../../services/wordService";
 import "./GameInput.css";
 
@@ -7,6 +7,8 @@ interface GameInputProps {
   handleValidWord: (word: string) => void;
   finished: boolean;
   words: string[];
+  checking: boolean;
+  setChecking: Function;
 }
 
 export default function GameInput({
@@ -14,10 +16,13 @@ export default function GameInput({
   handleValidWord,
   finished,
   words,
+  checking,
+  setChecking,
 }: GameInputProps) {
   const [value, setValue] = useState("");
   const [error, setError] = useState("");
-  const [checking, setChecking] = useState(true);
+
+  const inputRef = useRef<HTMLInputElement>(null);
 
   const startsWithLastLetter = (word: string) => {
     if (!lastWord) return true;
@@ -49,9 +54,9 @@ export default function GameInput({
     const newWord = normalizeWord(word);
     if (!newWord) return;
 
-    const localError = checkRules(newWord);
-    if (localError) {
-      setError(localError);
+    const rulesError = checkRules(newWord);
+    if (rulesError) {
+      setError(rulesError);
       return;
     }
 
@@ -79,10 +84,18 @@ export default function GameInput({
     if (e.key === "Enter") handleCheck(value);
   };
 
+  useEffect(() => {
+    if (!checking && !finished) {
+      inputRef.current?.focus();
+    }
+  }, [checking, finished]);
+
   return (
     <div className="gameInput">
       {error && <p className="inputError">{error}</p>}
+      {checking && <p className="inputChecking">Chequeando palabra...</p>}
       <input
+        ref={inputRef}
         className="inputField"
         type="text"
         value={value}
@@ -91,6 +104,7 @@ export default function GameInput({
         onChange={(event) => setValue(event.target.value)}
         onKeyDown={handleKeyPress}
         autoComplete="off"
+        autoFocus={true}
       />
     </div>
   );

@@ -6,6 +6,7 @@ interface TimerProps {
   running: boolean;
   resetKey: number;
   onFinish: () => void;
+  checking: boolean;
 }
 
 const formatTime = (total: number): string => {
@@ -19,6 +20,7 @@ export default function Timer({
   running,
   resetKey,
   onFinish,
+  checking,
 }: TimerProps) {
   const [remaining, setRemaining] = useState(duration);
 
@@ -27,12 +29,12 @@ export default function Timer({
   }, [resetKey, duration]);
 
   useEffect(() => {
-    if (!running) return;
+    if (!running || checking) return;
     const id = window.setInterval(() => {
       setRemaining((prev) => (prev <= 1 ? 0 : prev - 1));
     }, 1000);
     return () => window.clearInterval(id);
-  }, [running, resetKey]);
+  }, [running, resetKey, checking]);
 
   useEffect(() => {
     if (running && remaining === 0) onFinish();

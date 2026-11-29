@@ -27,3 +27,8 @@
 .inputError {
   text-align: center;
 }
+
+.inputChecking {
+  text-align: center;
+  font-weight: 700;
+}
