@@ -1,13 +1,7 @@
-import "./App.css";
-import GameInput from "./components/GameInput/GameInput";
+import Game from "./pages/Game/Game";
 
 function App() {
-  return (
-    <div className="container">
-      <h1 className="title">PALABRAS ENCADENADAS</h1>
-      <GameInput />
-    </div>
-  );
+  return <Game />;
 }
 
 export default App;

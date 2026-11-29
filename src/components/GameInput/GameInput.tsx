@@ -1,73 +1,77 @@
-import { useCallback, useState } from "react";
+import { useState } from "react";
 import { checkWord } from "../../services/wordService";
-import Timer from "../Timer/Timer.tsx";
 import "./GameInput.css";
 
-export default function GameInput() {
+interface GameInputProps {
+  lastWord: string;
+  handleValidWord: (word: string) => void;
+  finished: boolean;
+  words: string[];
+}
+
+export default function GameInput({
+  lastWord,
+  handleValidWord,
+  finished,
+  words,
+}: GameInputProps) {
   const [value, setValue] = useState("");
-  const [lastWord, setLastWord] = useState("");
-  const [words, setWords] = useState<string[]>([]);
-  const [score, setScore] = useState(0);
   const [error, setError] = useState("");
-
-  const [running, setRunning] = useState(false);
-  const [finished, setFinished] = useState(false);
-  const [resetKey, setResetKey] = useState(0);
-
-  const handleFinish = useCallback(() => {
-    setRunning(false);
-    setFinished(true);
-  }, []);
-
-  // para resetear si ingreso una palabra correcta
-  const handleReset = () => {
-    setValue("");
-    setResetKey((prev) => prev + 1);
-    setRunning(true);
-  };
-
-  const handleValidWord = (word: string) => {
-    setScore((prev) => prev + word.length);
-    setWords((prev) => [...prev, word]);
-    setLastWord(word);
-    handleReset();
-  };
+  const [checking, setChecking] = useState(true);
 
   const startsWithLastLetter = (word: string) => {
     if (!lastWord) return true;
     return word[0] === lastWord[lastWord.length - 1];
   };
 
-  const alredyUsed = (word: string) => {
-    return words.find((w) => w === word);
+  const alreadyUsed = (word: string) => {
+    return words.includes(word);
+  };
+
+  const normalizeWord = (word: string) => word.normalize().trim().toLowerCase();
+
+  const checkRules = (word: string): string | null => {
+    if (!startsWithLastLetter(word)) {
+      const expected = lastWord[lastWord.length - 1].toUpperCase();
+      return `La palabra no respeta la regla de encadenamiento. Tiene que empezar con "${expected}"`;
+    }
+
+    if (alreadyUsed(word)) {
+      return "La palabra ya fue utilizada";
+    }
+
+    return null;
   };
 
   const handleCheck = async (word: string) => {
     if (finished) return;
 
-    // para no tener problemas con acentos
-    const newWord = word.trim().toLowerCase();
+    const newWord = normalizeWord(word);
     if (!newWord) return;
 
-    if (!startsWithLastLetter(newWord)) {
-      setError(
-        `La palabra no respeta la regla de encadenamiento. Tiene que empezar con "${lastWord[lastWord.length - 1]}"`,
-      );
+    const localError = checkRules(newWord);
+    if (localError) {
+      setError(localError);
       return;
     }
 
-    if (alredyUsed(newWord)) {
-      setError(`La palabra ya fue utilizada"`);
-      return;
-    }
+    setChecking(true);
 
-    const response = await checkWord(newWord);
+    try {
+      const response = await checkWord(newWord);
 
-    if (response.exists) {
+      if (!response.exists) {
+        setError("La palabra no existe");
+        return;
+      }
+
       setError("");
       handleValidWord(newWord);
-    } else {
-      setError("La palabra no existe");
+      setValue("");
+    } catch {
+      setError("No fue posible chequear la palabra");
+    } finally {
+      setChecking(false);
     }
   };
 
@@ -76,29 +80,17 @@ export default function GameInput() {
   };
 
   return (
-    <div className="game_input">
-      <div className="pointsContainer">
-        <span className="points">Puntos: {score}</span>
-      </div>
-
-      {error && <p className="input_error">{error}</p>}
-
+    <div className="gameInput">
+      {error && <p className="inputError">{error}</p>}
       <input
-        className="input_field"
+        className="inputField"
         type="text"
         value={value}
         placeholder={"Escribi una palabra y toca enter para arrancar"}
-        disabled={finished}
+        disabled={checking}
         onChange={(event) => setValue(event.target.value)}
         onKeyDown={handleKeyPress}
         autoComplete="off"
-      />
-
-      <Timer
-        duration={15}
-        running={running}
-        resetKey={resetKey}
-        onFinish={handleFinish}
       />
     </div>
   );

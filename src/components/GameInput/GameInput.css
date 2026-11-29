@@ -1,16 +1,16 @@
-.game_input {
-  background-color: #a2540f;
+.gameInput {
+  background-color: #bb7125;
   display: flex;
   flex-direction: column;
   gap: 8px;
   width: 100%;
   max-width: 420px;
-  color: #ebd78d;
+  color: #ffefae;
   font-family: system-ui, "Segoe UI", Roboto, sans-serif;
-  margin-top: 100px;
+  margin-top: 65px;
 }
 
-.input_field {
+.inputField {
   box-sizing: border-box;
   width: 100%;
   padding: 10px 12px;
@@ -19,18 +19,11 @@
   border: 1px solid;
 }
 
-.input_field::placeholder {
-  color: #ebd78d;
+.inputField::placeholder {
+  color: #ffefae;
+  text-align: center;
 }
 
-.pointsContainer {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  margin-bottom: 15px;
-}
-
-.points {
-  font-size: 25px;
-  font-weight: 300;
+.inputError {
+  text-align: center;
 }
