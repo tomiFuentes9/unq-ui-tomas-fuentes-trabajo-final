@@ -1,63 +1,58 @@
-import GameInput from "../../components/GameInput/GameInput";
 import { useCallback, useState } from "react";
+import GameInput from "../../components/GameInput/GameInput";
 import Timer from "../../components/Timer/Timer.tsx";
 import { WordChain } from "../../components/WordChain/WordChain.tsx";
 import FinalScore from "../../components/FinalScore/FinalScore.tsx";
 
+const ROUND_DURATION_SECONDS = 15;
+
+type GameStatus = "idle" | "playing" | "finished";
+
 export default function Game() {
   const [words, setWords] = useState<string[]>([]);
-  const [score, setScore] = useState(0);
-  const [finished, setFinished] = useState(false);
+  const [status, setStatus] = useState<GameStatus>("idle");
   const [checking, setChecking] = useState(false);
+  const [timerKey, setTimerKey] = useState(0);
 
-  const [running, setRunning] = useState(false);
+  const score = words.reduce((total, word) => total + word.length, 0);
 
-  const [resetKey, setResetKey] = useState(0);
-
-  const handleFinish = useCallback(() => {
-    setRunning(false);
-    setFinished(true);
-  }, []);
-
-  const handleReset = () => {
-    setResetKey((prev) => prev + 1);
-    setRunning(true);
-  };
+  const handleFinish = useCallback(() => setStatus("finished"), []);
 
   const handleValidWord = (word: string) => {
-    setScore((prev) => prev + word.length);
     setWords((prev) => [...prev, word.toUpperCase()]);
-    handleReset();
+    setTimerKey((prev) => prev + 1); // reinicia el timer
+    setStatus("playing");
   };
 
   const handleRetry = () => {
-    setFinished(false);
     setWords([]);
-    setScore(0);
+    setStatus("idle");
   };
 
-  return finished ? (
-    <FinalScore words={words} score={score} handleRetry={handleRetry} />
-  ) : (
+  if (status === "finished") {
+    return <FinalScore words={words} score={score} onRetry={handleRetry} />;
+  }
+
+  return (
     <div className="container">
       <h1 className="title">PALABRAS ENCADENADAS</h1>
+
       <div className="pointsContainer">
         <span className="points">Puntos: {score}</span>
       </div>
 
       <GameInput
-        handleValidWord={handleValidWord}
-        finished={finished}
+        onValidWord={handleValidWord}
         words={words}
         checking={checking}
-        setChecking={setChecking}
+        onCheckingChange={setChecking}
       />
       <Timer
-        duration={15}
-        running={running}
-        resetKey={resetKey}
-        onFinish={handleFinish}
+        key={timerKey}
+        duration={ROUND_DURATION_SECONDS}
+        running={status === "playing"}
         checking={checking}
+        onFinish={handleFinish}
       />
       <WordChain words={words} />
     </div>

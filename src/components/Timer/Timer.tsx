@@ -5,40 +5,32 @@ import "./Timer.css";
 interface TimerProps {
   duration: number;
   running: boolean;
-  resetKey: number;
-  onFinish: () => void;
   checking: boolean;
+  onFinish: () => void;
 }
 
-const formatTime = (total: number): string => {
-  const s = total % 60;
-  return `${String(s).padStart(2, "0")}`;
-};
+const formatTime = (seconds: number) => String(seconds).padStart(2, "0");
 
 export default function Timer({
   duration,
   running,
-  resetKey,
-  onFinish,
   checking,
+  onFinish,
 }: TimerProps) {
   const [remaining, setRemaining] = useState(duration);
+  const paused = !running || checking;
 
   useEffect(() => {
-    setRemaining(duration);
-  }, [resetKey, duration]);
-
-  useEffect(() => {
-    if (!running || checking) return;
+    if (paused) return;
     const id = window.setInterval(() => {
-      setRemaining((prev) => (prev <= 1 ? 0 : prev - 1));
+      setRemaining((prev) => Math.max(prev - 1, 0));
     }, 1000);
     return () => window.clearInterval(id);
-  }, [running, resetKey, checking]);
+  }, [paused]);
 
   useEffect(() => {
     if (running && remaining === 0) onFinish();
-  }, [remaining, running, onFinish]);
+  }, [running, remaining, onFinish]);
 
   return (
     <div className="container">

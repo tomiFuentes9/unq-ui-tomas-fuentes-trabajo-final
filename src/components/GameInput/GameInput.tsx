@@ -1,106 +1,78 @@
-import { useState, useRef, useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 import { checkWord } from "../../services/wordService";
 import "./GameInput.css";
 
 interface GameInputProps {
-  handleValidWord: (word: string) => void;
-  finished: boolean;
   words: string[];
   checking: boolean;
-  setChecking: Function;
+  onCheckingChange: (checking: boolean) => void;
+  onValidWord: (word: string) => void;
 }
 
+const normalizeWord = (word: string) => word.normalize().trim().toLowerCase();
+
 export default function GameInput({
-  handleValidWord,
-  finished,
   words,
   checking,
-  setChecking,
+  onCheckingChange,
+  onValidWord,
 }: GameInputProps) {
   const [value, setValue] = useState("");
   const [error, setError] = useState("");
-  const [lastLetter, setLastLetter] = useState("");
-
   const inputRef = useRef<HTMLInputElement>(null);
 
-  const startsWithLastLetter = (word: string) => {
-    if (!lastLetter) return true;
-    return word[0] === lastLetter;
-  };
+  const lastLetter = words[words.length - 1]?.slice(-1).toLowerCase();
 
-  const alreadyUsed = (word: string) => {
-    return words.includes(word);
-  };
-
-  const normalizeWord = (word: string) => word.normalize().trim().toLowerCase();
-
-  const checkRules = (word: string): string | null => {
-    if (!startsWithLastLetter(word)) {
+  const getRuleError = (word: string): string | null => {
+    if (lastLetter && !word.startsWith(lastLetter)) {
       return `La palabra no respeta la regla de encadenamiento. Tiene que empezar con "${lastLetter.toUpperCase()}"`;
     }
 
-    if (alreadyUsed(word)) {
+    if (words.includes(word.toUpperCase())) {
       return "La palabra ya fue utilizada";
     }
-
     return null;
   };
 
-  const handleCheck = async (word: string) => {
-    if (finished) return;
+  const handleSubmit = async () => {
+    const word = normalizeWord(value);
+    if (!word) return;
 
-    const newWord = normalizeWord(word);
-    if (!newWord) return;
-
-    const rulesError = checkRules(newWord);
-    if (rulesError) {
-      setError(rulesError);
+    const ruleError = getRuleError(word);
+    if (ruleError) {
+      setError(ruleError);
       return;
     }
 
-    setChecking(true);
-
+    onCheckingChange(true);
     try {
-      const response = await checkWord(newWord);
-
-      if (!response.exists) {
+      const { exists } = await checkWord(word);
+      if (!exists) {
         setError("La palabra no existe");
         return;
       }
-
       setError("");
-      setLastLetter(newWord[newWord.length - 1]);
-      handleValidWord(newWord);
       setValue("");
+      onValidWord(word);
     } catch {
       setError("No fue posible chequear la palabra");
     } finally {
-      setChecking(false);
+      onCheckingChange(false);
     }
   };
 
-  const handleChange = (word: string) => {
-    setValue(word);
+  const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    setValue(event.target.value);
     setError("");
   };
 
-  const handleKeyPress = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === "Enter") handleCheck(value);
+  const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
+    if (event.key === "Enter") handleSubmit();
   };
 
   useEffect(() => {
-    if (!checking && !finished) {
-      inputRef.current?.focus();
-    }
-  }, [checking, finished]);
-
-  useEffect(() => {
-    if (finished) {
-      setValue("");
-      setError("");
-      setLastLetter("");
-    }
-  }, [finished]);
+    if (!checking) inputRef.current?.focus();
+  }, [checking]);
 
   return (
     <div className="gameInput">
@@ -111,12 +83,11 @@ export default function GameInput({
         className="inputField"
         type="text"
         value={value}
-        placeholder={"Escribi una palabra y toca enter para arrancar"}
+        placeholder="Escribí una palabra y tocá enter para arrancar"
         disabled={checking}
-        onChange={(event) => handleChange(event.target.value)}
-        onKeyDown={handleKeyPress}
+        onChange={handleChange}
+        onKeyDown={handleKeyDown}
         autoComplete="off"
-        autoFocus={true}
       />
     </div>
   );

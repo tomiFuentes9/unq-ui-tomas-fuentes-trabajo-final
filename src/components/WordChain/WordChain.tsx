@@ -1,34 +1,40 @@
-import { Fragment } from "react/jsx-runtime";
+import { Fragment } from "react";
 import "./WordChain.css";
 
 interface WordChainProps {
   words: string[];
 }
 
-export function WordChain({ words }: WordChainProps) {
-  if (words.length === 0) return;
+const WORDS_PER_ROW = 3;
 
-  const lastWord = words.length - 1;
+export function WordChain({ words }: WordChainProps) {
+  if (words.length === 0) return null;
+
+  const lastIndex = words.length - 1;
 
   return (
     <div className="wordContainer">
-      {words.map((word, i) => (
-        <Fragment key={`${word}-${i}`}>
-          <span className="wordChainItem">
-            {i % 3 !== 0 && <span className="wordChainArrow">→</span>}
+      {words.map((word, i) => {
+        const startsRow = i % WORDS_PER_ROW === 0;
+        const endsRow = (i + 1) % WORDS_PER_ROW === 0;
 
-            {i === lastWord ? (
-              <>
-                {word.slice(0, -1)}
-                <span className="wordChainLastLetter">{word.slice(-1)}</span>
-              </>
-            ) : (
-              word
-            )}
-          </span>
-          {(i + 1) % 3 === 0 && <span className="wordChainBreak" />}
-        </Fragment>
-      ))}
+        return (
+          <Fragment key={word}>
+            <span className="wordChainItem">
+              {!startsRow && <span className="wordChainArrow">→</span>}
+              {i === lastIndex ? (
+                <>
+                  {word.slice(0, -1)}
+                  <span className="wordChainLastLetter">{word.slice(-1)}</span>
+                </>
+              ) : (
+                word
+              )}
+            </span>
+            {endsRow && <span className="wordChainBreak" />}
+          </Fragment>
+        );
+      })}
     </div>
   );
 }
