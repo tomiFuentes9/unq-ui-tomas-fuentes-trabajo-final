@@ -1,0 +1,95 @@
+/* components/Leaderboard/Leaderboard.css */
+.leaderboard {
+  list-style: none;
+  margin: 24px 0;
+  padding: 0;
+  width: 100%;
+  max-width: 420px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.leaderboardRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: rgba(8, 6, 13, 0.25);
+  border: 1px solid rgba(255, 239, 174, 0.2);
+}
+
+.leaderboardPosition {
+  flex: 0 0 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-family: var(--mono);
+  font-size: 0.85rem;
+  font-weight: 700;
+  background: rgba(8, 6, 13, 0.35);
+}
+
+.leaderboardName {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.leaderboardScore {
+  font-family: var(--mono);
+  font-size: 0.85rem;
+  white-space: nowrap;
+  opacity: 0.9;
+}
+
+/* Podio: los 3 primeros resaltan */
+.leaderboardRow:nth-child(1) {
+  background: var(--text);
+  color: var(--text-h);
+  border-color: var(--text);
+}
+
+.leaderboardRow:nth-child(1) .leaderboardPosition {
+  background: var(--text-h);
+  color: var(--text);
+}
+
+.leaderboardRow:nth-child(2),
+.leaderboardRow:nth-child(3) {
+  border-color: var(--text);
+}
+
+/* Formulario para guardar el puntaje (en FinalScore) */
+.saveScore {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+  width: 100%;
+  max-width: 420px;
+}
+
+.saveScore input {
+  flex: 1;
+  min-width: 0;
+}
+
+.saveScore button {
+  padding: 8px 14px;
+  border: none;
+  border-radius: 8px;
+  background: var(--text);
+  color: var(--text-h);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.saveScore button:hover {
+  filter: brightness(0.92);
+}
