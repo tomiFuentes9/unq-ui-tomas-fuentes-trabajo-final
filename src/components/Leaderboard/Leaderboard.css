@@ -1,4 +1,3 @@
-/* components/Leaderboard/Leaderboard.css */
 .leaderboard {
   list-style: none;
   margin: 24px 0;
@@ -48,7 +47,6 @@
   opacity: 0.9;
 }
 
-/* Podio: los 3 primeros resaltan */
 .leaderboardRow:nth-child(1) {
   background: var(--text);
   color: var(--text-h);
@@ -65,7 +63,6 @@
   border-color: var(--text);
 }
 
-/* Formulario para guardar el puntaje (en FinalScore) */
 .saveScore {
   display: flex;
   gap: 8px;
