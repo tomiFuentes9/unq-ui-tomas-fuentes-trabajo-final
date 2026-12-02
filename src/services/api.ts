@@ -1,7 +1,9 @@
+const API_BASE_URL = "https://word-api-pied.vercel.app";
+
 import axios, { type AxiosInstance } from "axios";
 
 const api: AxiosInstance = axios.create({
-  baseURL: import.meta.env.VITE_API_URL,
+  baseURL: API_BASE_URL,
 });
 
 export default api;
